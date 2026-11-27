@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloak Cards | Your crypto, spent unseen</title>
+  <meta name="description" content="Turn SOL, USDC, or USDT into a ready-to-spend virtual Visa in seconds. Powered by Helius Privacy Rings on Solana." />
+  <meta name="theme-color" content="#090909" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --helius-orange: #E84125;
+      --helius-orange-hover: #F24D30;
+      --helius-black: #090909;
+      --helius-surface: #101013;
+      --helius-surface-2: #16161A;
+      --helius-border: rgba(255, 255, 255, 0.085);
+      --helius-white: #DBDBDB;
+      --helius-bright: #F4F4F6;
+      --helius-muted: #8A8A94;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--helius-black);
+      color: var(--helius-white);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Ultra-subtle hardware film grain */
+    .obsidian-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+
+    /* Faint architectural grid in hero only */
+    .hero-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Restrained, architectural entrance & orbital motion */
+    @keyframes settleIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes lineReveal {
+      from { transform: translate3d(0, 105%, 0); opacity: 0; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes slowBreath {
+      0%, 100% { transform: scale(1.015); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .hero-bg-motion {
+      animation: slowBreath 20s ease-in-out infinite;
+      will-change: transform;
+    }
+    .ring-cw { animation: spinCW 54s linear infinite; transform-origin: center; }
+    .ring-ccw { animation: spinCCW 40s linear infinite; transform-origin: center; }
+    .ring-cw-fast { animation: spinCW 22s linear infinite; transform-origin: center; }
+
+    .line-reveal {
+      animation: lineReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .line-reveal-1 { animation-delay: 0.06s; }
+    .line-reveal-2 { animation-delay: 0.16s; }
+
+    .enter {
+      opacity: 0;
+      animation: settleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .enter-1 { animation-delay: 0.04s; }
+    .enter-2 { animation-delay: 0.12s; }
+    .enter-3 { animation-delay: 0.24s; }
+    .enter-4 { animation-delay: 0.32s; }
+
+    /* Subtle scroll reveal */
+    .reveal-up {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Interactive 3D Virtual Visa Card */
+    @keyframes cardSettle {
+      from {
+        opacity: 0;
+        transform: perspective(1100px) rotateX(8deg) rotateY(-10deg) translate3d(0, 16px, 0) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes cardAmbientBreath {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    @keyframes rimGlint {
+      0%, 62% { transform: translateX(-120%); opacity: 0; }
+      72% { opacity: 0.85; }
+      92%, 100% { transform: translateX(260%); opacity: 0; }
+    }
+
+    .card-stage {
+      perspective: 1100px;
+    }
+    .card-settle {
+      animation: cardSettle 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+    }
+    .cloak-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease, filter 0.3s ease;
+      background:
+        radial-gradient(110% 90% at 92% 6%, rgba(232, 65, 37, 0.20) 0%, rgba(232, 65, 37, 0.04) 38%, transparent 65%),
+        linear-gradient(150deg, #18181D 0%, #0D0D10 55%, #09090B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 28px 64px -20px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .cloak-card:hover {
+      border-color: rgba(232, 65, 37, 0.35);
+      box-shadow:
+        0 34px 72px -18px rgba(0, 0, 0, 0.95),
+        0 0 36px -14px rgba(232, 65, 37, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .card-ambient-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(65% 55% at 88% 12%, rgba(232, 65, 37, 0.16) 0%, transparent 70%);
+      animation: cardAmbientBreath 6.5s ease-in-out infinite;
+    }
+    .card-rim-glint {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 38%;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 160, 110, 0.75), rgba(255, 255, 255, 0.9), transparent);
+      animation: rimGlint 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .cloak-card.is-frozen {
+      filter: saturate(0.18) brightness(0.84);
+      border-color: rgba(148, 197, 255, 0.32);
+    }
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12) 0%, rgba(232, 65, 37, 0.06) 28%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .cloak-card:hover .card-sheen {
+      opacity: 1;
+    }
+
+    /* Range Slider */
+    input[type="range"].helius-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: #24242B;
+      outline: none;
+    }
+    input[type="range"].helius-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #E84125;
+      border: 2px solid #F4F4F6;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].helius-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type="range"].helius-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #E84125;
+      border: 2px solid #F4F4F6;
+      cursor: pointer;
+    }
+
+    /* FAQ Accordion */
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item[data-open="true"] .faq-body {
+      grid-template-rows: 1fr;
+    }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+      color: #E84125;
+    }
+
+    #toast {
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg-motion { animation: none !important; }
+      .enter, .reveal-up { opacity: 1 !important; transform: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#090909] text-[#DBDBDB] selection:bg-[#E84125]/30 selection:text-white">
+
+  <!-- Subtle Film Grain Overlay -->
+  <div class="obsidian-grain" aria-hidden="true"></div>
+
+  <!-- STICKY NAVIGATION -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090909]/88 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 py-3.5">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+        <!-- Cipher Slash Emblem -->
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none" class="shrink-0">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="#121216" stroke="#E84125" stroke-opacity="0.45" stroke-width="1.6"/>
+          <circle cx="24" cy="24" r="13" stroke="#F4F4F6" stroke-width="2.6"/>
+          <circle cx="24" cy="24" r="7" stroke="#E84125" stroke-width="2" stroke-dasharray="6 4"/>
+          <line x1="11" y1="37" x2="37" y2="11" stroke="#090909" stroke-width="6.5"/>
+          <line x1="12" y1="36" x2="36" y2="12" stroke="#E84125" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="font-mono-code text-sm font-bold tracking-[0.14em] text-[#F4F4F6] leading-none">
+          CLOAK<span class="text-[#E84125]">//</span>CARDS
+        </span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-xs font-medium text-[#8A8A94]">
+        <a href="#privacy-rings" class="whitespace-nowrap hover:text-[#F4F4F6] transition-colors">Privacy Rings</a>
+        <a href="#how-it-works" class="whitespace-nowrap hover:text-[#F4F4F6] transition-colors">How it works</a>
+        <a href="#card-builder" class="whitespace-nowrap hover:text-[#F4F4F6] transition-colors">Card &amp; Fees</a>
+        <a href="#use-cases" class="whitespace-nowrap hover:text-[#F4F4F6] transition-colors">Use cases</a>
+        <a href="#faq" class="whitespace-nowrap hover:text-[#F4F4F6] transition-colors">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button onclick="copyCA()" title="Copy $CLOAK Contract Address"
+          class="hidden sm:inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg border border-white/10 bg-[#121215] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors cursor-pointer">
+          $CLOAK
+        </button>
+        <button onclick="openCheckoutModal()"
+          class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg bg-[#E84125] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#F24D30] active:scale-[0.98] transition-all cursor-pointer">
+          Get a card
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" aria-label="Toggle navigation"
+          class="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#121215] text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors cursor-pointer">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Dropdown Nav for Narrow Viewports -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-white/[0.07] bg-[#0B0B0D] px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#8A8A94]">
+        <a href="#privacy-rings" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">Privacy Rings</a>
+        <a href="#how-it-works" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">How it works</a>
+        <a href="#card-builder" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">Card &amp; Fees</a>
+        <a href="#use-cases" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">Use cases</a>
+        <a href="#faq" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">FAQ</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="hero-section" class="relative overflow-hidden hero-grid border-b border-white/[0.08]">
+      <!-- Studio 3D Privacy Rings Backdrop with Subtle Parallax -->
+      <div id="hero-parallax" class="pointer-events-none absolute -inset-4 z-0 overflow-hidden transition-transform duration-300 ease-out">
+        <img src="./assets/hero-rings.jpg" alt="" aria-hidden="true"
+          class="hero-bg-motion h-full w-full object-cover object-right opacity-55 sm:opacity-65 select-none" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#090909] via-[#090909]/84 to-[#090909]/28"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#090909] via-transparent to-[#090909]/65"></div>
+      </div>
+
+      <!-- Precision Architectural Orbital Privacy Rings -->
+      <svg class="pointer-events-none absolute -right-28 top-1/2 -translate-y-1/2 h-[640px] w-[640px] opacity-40 hidden lg:block z-[1]" viewBox="0 0 640 640" fill="none">
+        <g class="ring-cw">
+          <circle cx="320" cy="320" r="286" stroke="#E84125" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 10"/>
+          <circle cx="320" cy="34" r="3" fill="#E84125"/>
+        </g>
+        <g class="ring-ccw">
+          <circle cx="320" cy="320" r="228" stroke="#F4F4F6" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="56 20"/>
+          <circle cx="548" cy="320" r="2.5" fill="#F4F4F6" fill-opacity="0.8"/>
+        </g>
+        <g class="ring-cw-fast">
+          <circle cx="320" cy="320" r="172" stroke="#E84125" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="90 280"/>
+          <circle cx="320" cy="148" r="2.5" fill="#E84125"/>
+        </g>
+      </svg>
+
+      <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 pt-16 pb-16 sm:pt-24 sm:pb-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="enter enter-1 font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#E84125]">
+              Private Virtual Visa · Powered by Helius
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-[3.6rem] font-semibold tracking-[-0.04em] text-[#F4F4F6] leading-[1.06]">
+              <span class="block overflow-hidden"><span class="line-reveal line-reveal-1 block">Your crypto,</span></span>
+              <span class="block overflow-hidden"><span class="line-reveal line-reveal-2 block">spent <span id="hero-unseen" class="text-[#E84125]">unseen.</span></span></span>
+            </h1>
+
+            <p class="enter enter-3 max-w-lg text-[15px] text-[#A2A2AC] leading-relaxed">
+              Turn SOL, USDC, or USDT into a ready-to-spend virtual Visa in seconds. No sign-ups, no bank links, and no forms. Helius Privacy Rings keep your load amount hidden onchain, and your card works anywhere Visa is accepted online.
+            </p>
+
+            <div class="enter enter-4 flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="openCheckoutModal()"
+                class="inline-flex items-center gap-2 rounded-lg bg-[#E84125] px-5 py-3 text-sm font-semibold text-white hover:bg-[#F24D30] active:scale-[0.98] transition-all cursor-pointer">
+                Get your card
+                <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <a href="#card-builder"
+                class="inline-flex items-center gap-2 rounded-lg border border-white/14 bg-[#101013]/85 backdrop-blur-sm px-5 py-3 text-sm font-medium text-[#F4F4F6] hover:border-white/30 transition-colors">
+                See pricing
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Interactive 3D Virtual Visa Card -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="card-stage card-settle w-full max-w-[426px]">
+              <div id="hero-card" class="cloak-card rounded-2xl p-6 sm:p-7 aspect-[1.586/1] flex flex-col justify-between select-none overflow-hidden">
+                <div class="card-sheen"></div>
+                <div class="card-ambient-glow"></div>
+                <div class="card-rim-glint"></div>
+
+                <!-- Engraved Helius Concentric Rings on Card Face (Slow Counter-Rotation) -->
+                <svg class="pointer-events-none absolute -right-12 -bottom-14 h-56 w-56 opacity-30" viewBox="0 0 220 220" fill="none">
+                  <g class="ring-cw">
+                    <circle cx="110" cy="110" r="95" stroke="#E84125" stroke-width="1" stroke-dasharray="4 7"/>
+                    <circle cx="110" cy="15" r="2" fill="#E84125"/>
+                  </g>
+                  <g class="ring-ccw">
+                    <circle cx="110" cy="110" r="70" stroke="#E84125" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="32 14"/>
+                    <circle cx="180" cy="110" r="1.8" fill="#F4F4F6" fill-opacity="0.7"/>
+                  </g>
+                  <circle cx="110" cy="110" r="45" stroke="#DBDBDB" stroke-opacity="0.32" stroke-width="1"/>
+                </svg>
+
+                <!-- Card Top Row -->
+                <div class="relative z-10 flex items-start justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <svg width="32" height="32" viewBox="0 0 48 48" fill="none" class="shrink-0">
+                      <rect x="2" y="2" width="44" height="44" rx="10" fill="#121216" stroke="#E84125" stroke-opacity="0.5" stroke-width="1.6"/>
+                      <circle cx="24" cy="24" r="13" stroke="#F4F4F6" stroke-width="2.6"/>
+                      <circle cx="24" cy="24" r="7" stroke="#E84125" stroke-width="2" stroke-dasharray="6 4"/>
+                      <line x1="11" y1="37" x2="37" y2="11" stroke="#121216" stroke-width="6.5"/>
+                      <line x1="12" y1="36" x2="36" y2="12" stroke="#E84125" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <div>
+                      <div class="font-mono-code text-xs font-bold tracking-[0.16em] text-[#F4F4F6] leading-none">CLOAK<span class="text-[#E84125]">//</span>CARDS</div>
+                      <div class="text-[10px] font-mono-code tracking-[0.12em] text-[#8A8A94] uppercase mt-1 leading-none">Private by Helius</div>
+                    </div>
+                  </div>
+
+                  <div id="card-status-badge" class="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/40 px-2 py-0.5 text-[10px] font-mono-code text-[#DBDBDB]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#E84125]"></span>
+                    ACTIVE
+                  </div>
+                </div>
+
+                <!-- Card Middle -->
+                <div class="relative z-10 flex items-center justify-between my-2">
+                  <div class="h-8 w-11 rounded-md border border-white/18 bg-gradient-to-br from-[#27272E] to-[#121216] relative overflow-hidden">
+                    <div class="absolute inset-x-0 top-1/2 h-px bg-white/15"></div>
+                    <div class="absolute inset-y-0 left-1/3 w-px bg-white/15"></div>
+                    <div class="absolute inset-y-0 right-1/3 w-px bg-white/15"></div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Prepaid Balance</div>
+                    <div id="hero-card-balance" class="text-xl font-semibold font-mono-code text-[#F4F4F6] tracking-tight">$250.00</div>
+                  </div>
+                </div>
+
+                <!-- Card Bottom -->
+                <div class="relative z-10 space-y-2.5">
+                  <div id="card-pan" class="font-mono-code text-base sm:text-lg tracking-[0.18em] text-[#F4F4F6]">
+                    4532 •••• •••• 8841
+                  </div>
+                  <div class="flex items-end justify-between">
+                    <div class="flex items-center gap-5">
+                      <div>
+                        <div class="text-[10px] font-mono-code uppercase text-[#8A8A94]">Valid Thru</div>
+                        <div id="card-exp" class="text-xs font-mono-code text-[#DBDBDB]">••/••</div>
+                      </div>
+                      <div>
+                        <div class="text-[10px] font-mono-code uppercase text-[#8A8A94]">CVV</div>
+                        <div id="card-cvv" class="text-xs font-mono-code text-[#DBDBDB]">•••</div>
+                      </div>
+                    </div>
+                    <div class="text-xl font-bold italic tracking-tighter text-[#F4F4F6]/90">VISA</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Card Controls -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2 w-full max-w-[426px]">
+              <button id="btn-reveal" onclick="toggleCardReveal()"
+                class="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#101013]/90 px-3.5 py-2 text-xs font-medium text-[#DBDBDB] hover:border-white/25 hover:text-white active:scale-[0.98] transition-all cursor-pointer">
+                <span id="btn-reveal-text">Reveal details</span>
+              </button>
+
+              <button id="btn-freeze" onclick="toggleCardFreeze()"
+                class="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#101013]/90 px-3.5 py-2 text-xs font-medium text-[#DBDBDB] hover:border-white/25 hover:text-white active:scale-[0.98] transition-all cursor-pointer">
+                <span id="btn-freeze-text">Freeze card</span>
+              </button>
+
+              <button onclick="copyCardNumber()"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#101013]/90 px-3.5 py-2 text-xs font-medium text-[#DBDBDB] hover:border-white/25 hover:text-white active:scale-[0.98] transition-all cursor-pointer">
+                Copy #
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quiet 4-Column Hardware Spec Bar -->
+      <div class="relative z-10 border-t border-white/[0.08] bg-[#090909]/85 backdrop-blur-sm">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+          <div class="py-4 md:pr-6">
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Speed</div>
+            <div class="text-sm font-medium text-[#F4F4F6] mt-0.5">Ready in seconds</div>
+          </div>
+          <div class="py-4 md:px-6">
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Sign-up</div>
+            <div class="text-sm font-medium text-[#F4F4F6] mt-0.5">None. Wallet only</div>
+          </div>
+          <div class="py-4 md:px-6">
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Pay with</div>
+            <div class="text-sm font-medium text-[#F4F4F6] mt-0.5">SOL, USDC, or USDT</div>
+          </div>
+          <div class="py-4 md:pl-6">
+            <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Load Limits</div>
+            <div class="text-sm font-medium text-[#F4F4F6] mt-0.5">$10 to $1,000 per load</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM + HELIUS PRIVACY RINGS VISUALIZER -->
+    <section id="privacy-rings" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-14">
+
+        <!-- Editorial Problem Header -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">Why Cloak</div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F6] leading-tight">
+              Spending your own crypto shouldn’t require a background check.
+            </h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm text-[#8A8A94] leading-relaxed">
+              Exchanges want your bank account. Off-ramps want your passport. Every other crypto card makes you fill out forms and wait days for approval. Your wallet already proves you can pay. Cloak lets you spend right away.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Hairline Questions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 border-y border-white/[0.08] divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+          <div class="reveal-up py-7 md:pr-8">
+            <div class="text-xs font-mono-code text-[#E84125] mb-3">01</div>
+            <p class="text-sm font-medium text-[#F4F4F6] leading-snug">Why upload a passport just to spend your own USDC?</p>
+          </div>
+          <div class="reveal-up py-7 md:px-8" style="transition-delay: 60ms;">
+            <div class="text-xs font-mono-code text-[#E84125] mb-3">02</div>
+            <p class="text-sm font-medium text-[#F4F4F6] leading-snug">Why link a bank account for a $15 subscription?</p>
+          </div>
+          <div class="reveal-up py-7 md:pl-8" style="transition-delay: 120ms;">
+            <div class="text-xs font-mono-code text-[#E84125] mb-3">03</div>
+            <p class="text-sm font-medium text-[#F4F4F6] leading-snug">Why let every online store see your wallet or identity?</p>
+          </div>
+        </div>
+
+        <!-- Studio Hardware Visual Panel -->
+        <div class="reveal-up group rounded-xl border border-white/[0.09] bg-[#0F0F12] overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div class="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:h-[310px] overflow-hidden">
+              <img src="./assets/privacy-vault.jpg" alt="Helius Privacy Ring cryptographic shielded core"
+                class="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#0F0F12] hidden lg:block"></div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0F12] via-transparent to-transparent lg:hidden"></div>
+            </div>
+            <div class="lg:col-span-5 p-6 sm:p-8 space-y-4">
+              <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">Solana Privacy Rings</div>
+              <h3 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#F4F4F6] leading-snug">
+                Private loads. Instant Solana speed.
+              </h3>
+              <p class="text-sm text-[#8A8A94] leading-relaxed">
+                When you fund a card, Helius Privacy Rings hide both the token you used and the amount you loaded. Anyone watching the blockchain sees a transfer occurred, never what you put on your card.
+              </p>
+              <div class="pt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono-code text-[#8A8A94]">
+                <span>OtterSec</span>
+                <span>·</span>
+                <span>Certora</span>
+                <span>·</span>
+                <span>ZK Security</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PRIVACY RINGS INSPECTOR -->
+        <div class="reveal-up rounded-xl border border-white/[0.1] bg-[#101013] p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+            <div>
+              <div class="text-[11px] font-mono-code text-[#E84125] uppercase tracking-[0.16em]">
+                How your privacy works
+              </div>
+              <h3 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#F4F4F6] mt-1">
+                Compare what the public sees vs. what you see.
+              </h3>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="inline-flex rounded-lg bg-[#090909] p-1 border border-white/10 self-start sm:self-auto">
+              <button id="view-public" onclick="setRingView('public')"
+                class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors bg-[#E84125] text-white cursor-pointer">
+                What the public sees
+              </button>
+              <button id="view-owner" onclick="setRingView('owner')"
+                class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors text-[#8A8A94] hover:text-white cursor-pointer">
+                What you see
+              </button>
+            </div>
+          </div>
+
+          <!-- Pipeline Visualization -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-7 items-center">
+
+            <!-- Left: 5-Step Flow -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <div class="flow-node rounded-lg border border-white/[0.09] bg-[#0B0B0D] p-3 text-center transition-colors" data-step="0">
+                  <div class="text-[10px] font-mono-code text-[#8A8A94]">01</div>
+                  <div class="text-xs font-medium text-[#F4F4F6] mt-1">Wallet</div>
+                  <div class="text-[10px] font-mono-code text-[#8A8A94] mt-0.5 truncate">7xKX…9fQm</div>
+                </div>
+                <div class="flow-node rounded-lg border border-[#E84125]/60 bg-[#E84125]/10 p-3 text-center transition-colors" data-step="1">
+                  <div class="text-[10px] font-mono-code text-[#E84125]">02</div>
+                  <div class="text-xs font-medium text-[#F4F4F6] mt-1">Privacy Ring</div>
+                  <div class="text-[10px] font-mono-code text-[#E84125] mt-0.5">Encrypted</div>
+                </div>
+                <div class="flow-node rounded-lg border border-white/[0.09] bg-[#0B0B0D] p-3 text-center transition-colors" data-step="2">
+                  <div class="text-[10px] font-mono-code text-[#8A8A94]">03</div>
+                  <div class="text-xs font-medium text-[#F4F4F6] mt-1">New Card</div>
+                  <div class="text-[10px] font-mono-code text-[#8A8A94] mt-0.5">Virtual Visa</div>
+                </div>
+                <div class="flow-node rounded-lg border border-white/[0.09] bg-[#0B0B0D] p-3 text-center transition-colors" data-step="3">
+                  <div class="text-[10px] font-mono-code text-[#8A8A94]">04</div>
+                  <div class="text-xs font-medium text-[#F4F4F6] mt-1">Checkout</div>
+                  <div class="text-[10px] font-mono-code text-[#8A8A94] mt-0.5">Any Visa site</div>
+                </div>
+                <div class="flow-node rounded-lg border border-white/[0.09] bg-[#0B0B0D] p-3 text-center transition-colors" data-step="4">
+                  <div class="text-[10px] font-mono-code text-[#8A8A94]">05</div>
+                  <div class="text-xs font-medium text-[#F4F4F6] mt-1">Freeze</div>
+                  <div class="text-[10px] font-mono-code text-[#8A8A94] mt-0.5">One tap</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#0B0B0D] px-4 py-3">
+                <span id="sim-status" class="text-xs font-mono-code text-[#8A8A94]">Click to trace how a private card load settles in seconds.</span>
+                <button onclick="runRingSimulation()"
+                  class="rounded-md border border-white/15 bg-[#16161A] px-3 py-1.5 text-xs font-medium text-[#F4F4F6] hover:border-[#E84125] hover:text-white transition-colors cursor-pointer">
+                  Watch live trace
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Onchain Record -->
+            <div class="lg:col-span-5">
+              <div class="rounded-lg border border-white/[0.09] bg-[#090909] p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+                  <span class="text-xs font-medium text-[#F4F4F6]">Solana Transaction</span>
+                  <span id="tx-badge" class="text-[10px] font-mono-code uppercase tracking-wider text-[#E84125]">Confidential Ring</span>
+                </div>
+
+                <div class="space-y-2 text-xs font-mono-code">
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-[#8A8A94]">Sender</span>
+                    <span class="text-[#DBDBDB]">7xKXtg…9fQm <span class="text-[#666670]">(public)</span></span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-[#8A8A94]">Recipient</span>
+                    <span class="text-[#DBDBDB]">4Nd1mY…kL9q <span class="text-[#666670]">(public)</span></span>
+                  </div>
+                  <div class="flex items-center justify-between rounded-md bg-[#131317] px-2.5 py-2 border border-white/[0.06]">
+                    <span class="text-[#8A8A94]">Asset</span>
+                    <span id="tx-asset" class="text-[#E84125] font-medium">&amp;z)!ey&amp; [ENCRYPTED]</span>
+                  </div>
+                  <div class="flex items-center justify-between rounded-md bg-[#131317] px-2.5 py-2 border border-white/[0.06]">
+                    <span class="text-[#8A8A94]">Amount</span>
+                    <span id="tx-amount" class="text-[#E84125] font-medium">L4t^2P9q [ENCRYPTED]</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">How it works</div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F6] mt-2">
+              From wallet to checkout in under a minute.
+            </h2>
+          </div>
+          <p class="text-sm text-[#8A8A94] max-w-md">
+            No apps to download, no accounts to verify, and no waiting lists.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-up rounded-xl border border-white/[0.08] bg-[#101013] p-6 flex flex-col justify-between hover:border-white/[0.18] transition-colors">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.07]">
+                <span class="font-mono-code text-xs font-semibold text-[#E84125]">01</span>
+                <span class="text-[11px] font-mono-code text-[#6E6E78]">Wallet login</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Connect</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Connect Phantom, Backpack, or Solflare and sign one quick message. Your wallet is your login, with no email or password.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/[0.06] flex items-center gap-3 text-xs font-mono-code text-[#8A8A94]">
+              <span>Phantom</span>
+              <span class="text-white/20">/</span>
+              <span>Backpack</span>
+              <span class="text-white/20">/</span>
+              <span>Solflare</span>
+            </div>
+          </div>
+
+          <div class="reveal-up rounded-xl border border-white/[0.08] bg-[#101013] p-6 flex flex-col justify-between hover:border-white/[0.18] transition-colors" style="transition-delay: 60ms;">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.07]">
+                <span class="font-mono-code text-xs font-semibold text-[#E84125]">02</span>
+                <span class="text-[11px] font-mono-code text-[#6E6E78]">Helius Privacy Rings</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Pay</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Choose any amount from $10 to $1,000 and pay in SOL, USDC, or USDT. Your load amount is encrypted onchain automatically.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono-code text-[#8A8A94]">
+              <span class="text-[#DBDBDB]">SOL · USDC · USDT</span>
+              <span>Amount encrypted</span>
+            </div>
+          </div>
+
+          <div class="reveal-up rounded-xl border border-white/[0.08] bg-[#101013] p-6 flex flex-col justify-between hover:border-white/[0.18] transition-colors" style="transition-delay: 120ms;">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.07]">
+                <span class="font-mono-code text-xs font-semibold text-[#E84125]">03</span>
+                <span class="text-[11px] font-mono-code text-[#6E6E78]">Instant issuance</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Spend</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Your virtual Visa appears seconds after Solana confirms. Copy the details, check out anywhere Visa works online, and top up or freeze anytime.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono-code text-[#8A8A94]">
+              <span>Online Visa</span>
+              <span class="text-[#DBDBDB]">~400ms confirm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CARD BUILDER & FEE CALCULATOR -->
+    <section id="card-builder" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+          <!-- Left Info & Macro Visual -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">Pricing</div>
+              <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F6] mt-2">
+                Know the exact total<br />before you pay.
+              </h2>
+              <p class="mt-3 text-sm text-[#8A8A94] leading-relaxed">
+                Zero monthly fees and zero surprise markups. A new card is <span class="text-[#F4F4F6] font-medium">$6 + 2%</span> of your load, and top-ups are <span class="text-[#F4F4F6] font-medium">$3 + 2%</span>.
+              </p>
+            </div>
+
+            <!-- 3 Currency Selectors -->
+            <div class="space-y-2.5">
+              <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Pay with</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button onclick="selectAsset('SOL')" data-asset-btn="SOL"
+                  class="asset-btn rounded-lg border border-[#E84125] bg-[#E84125]/10 p-3 text-left transition-colors cursor-pointer">
+                  <div class="text-sm font-semibold text-[#F4F4F6]">SOL</div>
+                  <div class="text-[11px] font-mono-code text-[#E84125] mt-0.5">Live market rate</div>
+                </button>
+                <button onclick="selectAsset('USDC')" data-asset-btn="USDC"
+                  class="asset-btn rounded-lg border border-white/10 bg-[#101013] p-3 text-left hover:border-white/25 transition-colors cursor-pointer">
+                  <div class="text-sm font-semibold text-[#F4F4F6]">USDC</div>
+                  <div class="text-[11px] font-mono-code text-[#8A8A94] mt-0.5">1:1 with USD</div>
+                </button>
+                <button onclick="selectAsset('USDT')" data-asset-btn="USDT"
+                  class="asset-btn rounded-lg border border-white/10 bg-[#101013] p-3 text-left hover:border-white/25 transition-colors cursor-pointer">
+                  <div class="text-sm font-semibold text-[#F4F4F6]">USDT</div>
+                  <div class="text-[11px] font-mono-code text-[#8A8A94] mt-0.5">1:1 with USD</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Studio Brushed Titanium Card Macro -->
+            <div class="reveal-up group rounded-xl border border-white/[0.09] bg-[#0D0D10] overflow-hidden">
+              <div class="aspect-[16/9] w-full overflow-hidden">
+                <img src="./assets/card-macro.jpg" alt="Matte obsidian Cloak Card bevel detail"
+                  class="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Calculator -->
+          <div class="lg:col-span-7">
+            <div class="rounded-xl border border-white/[0.1] bg-[#101013] p-6 sm:p-8 space-y-6">
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="inline-flex rounded-lg bg-[#090909] p-1 border border-white/10">
+                  <button id="mode-new" onclick="setOrderMode('new')"
+                    class="rounded-md px-3.5 py-2 text-xs font-semibold bg-[#E84125] text-white transition-colors cursor-pointer">
+                    New Card ($6 + 2%)
+                  </button>
+                  <button id="mode-topup" onclick="setOrderMode('topup')"
+                    class="rounded-md px-3.5 py-2 text-xs font-semibold text-[#8A8A94] hover:text-white transition-colors cursor-pointer">
+                    Top-Up ($3 + 2%)
+                  </button>
+                </div>
+                <span class="text-xs font-mono-code text-[#8A8A94]">$10 – $1,000</span>
+              </div>
+
+              <div class="space-y-4">
+                <div class="flex items-baseline justify-between">
+                  <label for="amount-slider" class="text-[11px] font-mono-code uppercase tracking-wider text-[#8A8A94]">Card Balance</label>
+                  <div class="text-3xl sm:text-4xl font-semibold font-mono-code text-[#F4F4F6] tracking-tight" id="calc-load-display">$250.00</div>
+                </div>
+
+                <input id="amount-slider" type="range" min="10" max="1000" step="10" value="250"
+                  oninput="updateCalculator()" class="helius-slider" />
+
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="setPresetAmount(25)" class="preset-btn rounded-md border border-white/10 bg-[#0B0B0D] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/30 transition-colors cursor-pointer">$25</button>
+                  <button onclick="setPresetAmount(100)" class="preset-btn rounded-md border border-white/10 bg-[#0B0B0D] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/30 transition-colors cursor-pointer">$100</button>
+                  <button onclick="setPresetAmount(250)" class="preset-btn rounded-md border border-[#E84125] bg-[#E84125]/12 px-3 py-1.5 text-xs font-mono-code text-[#F4F4F6] transition-colors cursor-pointer">$250</button>
+                  <button onclick="setPresetAmount(500)" class="preset-btn rounded-md border border-white/10 bg-[#0B0B0D] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/30 transition-colors cursor-pointer">$500</button>
+                  <button onclick="setPresetAmount(1000)" class="preset-btn rounded-md border border-white/10 bg-[#0B0B0D] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/30 transition-colors cursor-pointer">$1,000</button>
+                </div>
+              </div>
+
+              <!-- Breakdown -->
+              <div class="rounded-lg border border-white/[0.08] bg-[#090909] p-5 space-y-3 text-xs font-mono-code">
+                <div class="flex justify-between text-[#8A8A94]">
+                  <span>Prepaid Visa Balance</span>
+                  <span id="bd-balance" class="text-[#F4F4F6]">$250.00</span>
+                </div>
+                <div class="flex justify-between text-[#8A8A94]">
+                  <span id="bd-flat-label">Card Issuance Fee</span>
+                  <span id="bd-flat" class="text-[#DBDBDB]">$6.00</span>
+                </div>
+                <div class="flex justify-between text-[#8A8A94]">
+                  <span>Load Fee (2%)</span>
+                  <span id="bd-pct" class="text-[#DBDBDB]">$5.00</span>
+                </div>
+                <div class="border-t border-white/[0.08] pt-3 flex items-baseline justify-between">
+                  <span class="text-sm font-sans font-semibold text-[#F4F4F6]">Total Payment</span>
+                  <div class="text-right">
+                    <div id="bd-total-usd" class="text-lg font-semibold text-[#F4F4F6]">$261.00</div>
+                    <div id="bd-total-crypto" class="text-xs text-[#E84125]">≈ 1.4078 SOL (@ $185.40)</div>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="openCheckoutModal()"
+                class="w-full rounded-lg bg-[#E84125] py-3.5 text-sm font-semibold text-white hover:bg-[#F24D30] active:scale-[0.99] transition-all cursor-pointer">
+                <span id="calc-cta-text">Issue Virtual Visa · $261.00 in SOL</span>
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- USE CASES (CLEAN EDITORIAL GRID, NO ICON-IN-BOX CLICHÉS) -->
+    <section id="use-cases" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mb-12">
+          <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">Use cases</div>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F6] mt-2">
+            One card for everywhere crypto isn’t accepted yet.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 border border-white/[0.08] rounded-xl overflow-hidden bg-[#0E0E11] divide-y md:divide-y-0">
+          <!-- Subscriptions -->
+          <div class="reveal-up p-7 sm:p-8 border-b md:border-r border-white/[0.08] flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-[11px] font-mono-code text-[#8A8A94] mb-3">01 / RECURRING</div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Subscriptions</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Pay for AI tools, streaming, and cloud servers without tying them to your personal bank account.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono-code text-[#A2A2AC]">
+              <span class="rounded border border-white/[0.08] bg-[#090909] px-2.5 py-1">AWS · $42.00</span>
+              <span class="rounded border border-white/[0.08] bg-[#090909] px-2.5 py-1">Claude · $20.00</span>
+              <span class="rounded border border-white/[0.08] bg-[#090909] px-2.5 py-1">Spotify · $11.99</span>
+            </div>
+          </div>
+
+          <!-- Online Shopping -->
+          <div class="reveal-up p-7 sm:p-8 border-b border-white/[0.08] flex flex-col justify-between gap-6" style="transition-delay: 50ms;">
+            <div>
+              <div class="text-[11px] font-mono-code text-[#8A8A94] mb-3">02 / CHECKOUT</div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Online shopping</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Check out at any online store that takes Visa, funded directly from the Solana wallet you already use.
+              </p>
+            </div>
+            <div class="rounded-md bg-[#090909] border border-white/[0.08] px-3.5 py-2.5 flex items-center justify-between text-xs font-mono-code">
+              <span class="text-[#8A8A94]">Merchant sees</span>
+              <span class="text-[#DBDBDB]">Prepaid Visa •••• 8841</span>
+            </div>
+          </div>
+
+          <!-- Travel -->
+          <div class="reveal-up p-7 sm:p-8 md:border-r border-white/[0.08] flex flex-col justify-between gap-6" style="transition-delay: 100ms;">
+            <div>
+              <div class="text-[11px] font-mono-code text-[#8A8A94] mb-3">03 / CAPPED SPEND</div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Travel</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Book flights, hotels, and rides on a fixed prepaid balance you choose before you leave.
+              </p>
+            </div>
+            <div class="rounded-md bg-[#090909] border border-white/[0.08] px-3.5 py-2.5 flex items-center justify-between text-xs font-mono-code">
+              <span class="text-[#8A8A94]">Trip limit</span>
+              <span class="text-[#DBDBDB]">$600.00 prepaid cap</span>
+            </div>
+          </div>
+
+          <!-- Burner Cards -->
+          <div class="reveal-up p-7 sm:p-8 flex flex-col justify-between gap-6" style="transition-delay: 150ms;">
+            <div>
+              <div class="text-[11px] font-mono-code text-[#8A8A94] mb-3">04 / SINGLE USE</div>
+              <h3 class="text-lg font-semibold text-[#F4F4F6]">Burner cards</h3>
+              <p class="mt-2 text-sm text-[#8A8A94] leading-relaxed">
+                Spin up a fresh card for a free trial or unfamiliar site, then freeze it in one tap so you never get surprise-billed.
+              </p>
+            </div>
+            <div class="rounded-md bg-[#090909] border border-white/[0.08] px-3.5 py-2.5 flex items-center justify-between">
+              <div class="text-xs font-mono-code">
+                <span class="text-[#DBDBDB]">Trial ••3910</span>
+                <span id="burner-state-text" class="ml-2 text-[#E84125]">ACTIVE</span>
+              </div>
+              <button onclick="toggleBurnerDemo()" id="burner-toggle-btn"
+                class="rounded border border-white/15 bg-[#15151A] px-2.5 py-1 text-[11px] font-mono-code text-[#F4F4F6] hover:border-[#E84125] transition-colors cursor-pointer">
+                Freeze
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ ACCORDION -->
+    <section id="faq" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6">
+        <div class="mb-12">
+          <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">FAQ</div>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F6] mt-2">
+            What to know before your first card.
+          </h2>
+        </div>
+
+        <div id="faq-list" class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          <div class="faq-item" data-open="true">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">What is a Cloak Card?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  A prepaid virtual Visa you buy and reload with crypto from a Solana wallet. Use it online anywhere Visa is accepted.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">What are Privacy Rings?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  Solana Privacy Rings by Helius are shielded pools with encrypted onchain balances. Your Cloak Cards payment settles in a single Solana transaction with the asset and amount encrypted, so nobody reading the chain can see what you loaded. The wallets on each side stay visible.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">Do I need an account?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  No. Connect a Solana wallet and sign one plain sign-in message. The wallet is your login. There is no email, password, or phone number. You only add the name for the card and your date of birth when you order.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">What can I pay with?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  SOL, USDC, or USDT on Solana. SOL is priced from the deepest SOL/USDC pool at checkout, and stablecoins count one to one.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">How fast is the card issued?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  As soon as your payment confirms on Solana, usually within seconds. The card details are ready to reveal straight away.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">Can I top up or freeze a card?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  Yes. Top up from the same wallet whenever the balance runs low, and freeze a card in one tap if you want it to stop working.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer">
+              <span class="text-sm font-medium text-[#F4F4F6]">What does it cost?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-[#8A8A94] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-body">
+              <div class="overflow-hidden">
+                <p class="pb-5 text-sm text-[#8A8A94] leading-relaxed">
+                  A new card is $6 plus 2% of the balance you load; a top-up is $3 plus 2%. Load from $10 to $1,000 per payment, and the full total is shown before you pay.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="reveal-up relative rounded-2xl border border-white/[0.1] bg-[#0D0D10] overflow-hidden">
+          <!-- Atmospheric Privacy Rings Crop -->
+          <div class="pointer-events-none absolute inset-0 z-0">
+            <img src="./assets/hero-rings.jpg" alt="" aria-hidden="true"
+              class="h-full w-full object-cover object-right opacity-35 select-none" />
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0D0D10] via-[#0D0D10]/90 to-[#0D0D10]/55"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D0D10] via-transparent to-[#0D0D10]/50"></div>
+          </div>
+
+          <!-- Precision Concentric Ring Arcs -->
+          <svg class="pointer-events-none absolute -right-24 -bottom-32 h-[420px] w-[420px] opacity-30 z-[1]" viewBox="0 0 420 420" fill="none">
+            <circle cx="210" cy="210" r="190" stroke="#E84125" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 10" class="ring-cw"/>
+            <circle cx="210" cy="210" r="145" stroke="#F4F4F6" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="36 14" class="ring-ccw"/>
+            <circle cx="210" cy="210" r="100" stroke="#E84125" stroke-opacity="0.45" stroke-width="1.2"/>
+          </svg>
+
+          <div class="relative z-10 p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Left Headline & CTAs -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#E84125]">
+                Solana Mainnet · Helius Privacy Rings
+              </div>
+              <h2 class="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-[#F4F4F6] leading-[1.04]">
+                Spend it <span class="text-[#E84125]">unseen.</span>
+              </h2>
+              <p class="text-sm sm:text-[15px] text-[#9E9EA8] max-w-md leading-relaxed">
+                Connect your Solana wallet, load a private balance, and get a working virtual Visa ready for your next online checkout.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="openCheckoutModal()"
+                  class="inline-flex items-center gap-2 rounded-lg bg-[#E84125] px-5 py-3 text-sm font-semibold text-white hover:bg-[#F24D30] active:scale-[0.98] transition-all cursor-pointer">
+                  Get your card
+                  <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L9 4.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <a href="#card-builder"
+                  class="inline-flex items-center gap-2 rounded-lg border border-white/14 bg-[#101013]/85 px-5 py-3 text-sm font-medium text-[#F4F4F6] hover:border-white/30 transition-colors">
+                  Preview fees
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Structured Summary Card -->
+            <div class="lg:col-span-5">
+              <div class="rounded-xl border border-white/[0.1] bg-[#090909]/85 backdrop-blur-md p-5 sm:p-6 divide-y divide-white/[0.08] text-xs font-mono-code">
+                <div class="pb-3 flex items-center justify-between">
+                  <span class="text-[#8A8A94]">New card</span>
+                  <span class="text-[#F4F4F6]">$6 + 2% load</span>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <span class="text-[#8A8A94]">Top-up</span>
+                  <span class="text-[#F4F4F6]">$3 + 2% load</span>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <span class="text-[#8A8A94]">Settlement</span>
+                  <span class="text-[#E84125]">1 Solana TX (shielded)</span>
+                </div>
+                <div class="pt-3 flex items-center justify-between">
+                  <span class="text-[#8A8A94]">Account required</span>
+                  <span class="text-[#F4F4F6]">None · Wallet only</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/[0.08] bg-[#070709] py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/[0.07]">
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <svg width="24" height="24" viewBox="0 0 48 48" fill="none" class="shrink-0">
+              <rect x="2" y="2" width="44" height="44" rx="10" fill="#121216" stroke="#E84125" stroke-opacity="0.45" stroke-width="1.8"/>
+              <circle cx="24" cy="24" r="13" stroke="#F4F4F6" stroke-width="2.8"/>
+              <circle cx="24" cy="24" r="7" stroke="#E84125" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <line x1="11" y1="37" x2="37" y2="11" stroke="#090909" stroke-width="6.5"/>
+              <line x1="12" y1="36" x2="36" y2="12" stroke="#E84125" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <span class="font-mono-code text-sm font-bold tracking-[0.14em] text-[#F4F4F6]">CLOAK<span class="text-[#E84125]">//</span>CARDS</span>
+          </div>
+          <p class="text-xs text-[#8A8A94]">SOL, USDC and USDT on Solana. Private payments by Helius.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyCA()"
+            class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#101013] px-3 py-2 text-xs font-mono-code text-[#DBDBDB] hover:border-white/25 transition-colors cursor-pointer">
+            <span class="text-[#E84125] font-semibold">CA</span>
+            <span class="truncate max-w-[190px] sm:max-w-none">CLaK74EEpBeoQ773xAqMbaF21hWGU16KkR3XFcpNYtBH</span>
+          </button>
+          <a href="https://x.com/UseCloakCards" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#101013] px-3 py-2 text-xs font-medium text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors">
+            𝕏 @UseCloakCards
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6E78]">
+        <div>© 2026 Cloak Cards. All rights reserved.</div>
+        <div class="flex items-center gap-5">
+          <a href="#privacy-rings" class="hover:text-[#DBDBDB]">Privacy Rings</a>
+          <a href="#how-it-works" class="hover:text-[#DBDBDB]">How it works</a>
+          <a href="#card-builder" class="hover:text-[#DBDBDB]">Pricing</a>
+          <a href="#faq" class="hover:text-[#DBDBDB]">FAQ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SIMULATED WALLET CHECKOUT MODAL -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-xl border border-white/12 bg-[#101013] p-6 shadow-2xl relative">
+      <button onclick="closeCheckoutModal()" aria-label="Close"
+        class="absolute right-4 top-4 h-7 w-7 rounded-md border border-white/10 bg-[#16161A] flex items-center justify-center text-xs text-[#8A8A94] hover:text-white cursor-pointer">
+        ✕
+      </button>
+
+      <!-- Step 1 -->
+      <div id="modal-step-1" class="space-y-5">
+        <div>
+          <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#E84125]">Step 1 of 2</div>
+          <h3 class="text-lg font-semibold text-[#F4F4F6] mt-1">Connect Solana wallet</h3>
+          <p class="text-xs text-[#8A8A94] mt-1">Sign one plain message. No email, password, or bank link.</p>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="connectWallet('Phantom')" class="w-full flex items-center justify-between rounded-lg border border-white/10 bg-[#0B0B0D] px-4 py-3 hover:border-white/30 transition-colors cursor-pointer">
+            <span class="text-sm font-medium text-[#F4F4F6]">Phantom</span>
+            <span class="text-xs font-mono-code text-[#8A8A94]">Connect</span>
+          </button>
+          <button onclick="connectWallet('Backpack')" class="w-full flex items-center justify-between rounded-lg border border-white/10 bg-[#0B0B0D] px-4 py-3 hover:border-white/30 transition-colors cursor-pointer">
+            <span class="text-sm font-medium text-[#F4F4F6]">Backpack</span>
+            <span class="text-xs font-mono-code text-[#8A8A94]">Connect</span>
+          </button>
+          <button onclick="connectWallet('Solflare')" class="w-full flex items-center justify-between rounded-lg border border-white/10 bg-[#0B0B0D] px-4 py-3 hover:border-white/30 transition-colors cursor-pointer">
+            <span class="text-sm font-medium text-[#F4F4F6]">Solflare</span>
+            <span class="text-xs font-mono-code text-[#8A8A94]">Connect</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="modal-step-2" class="hidden space-y-5">
+        <div>
+          <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#E84125]">Step 2 of 2</div>
+          <h3 class="text-lg font-semibold text-[#F4F4F6] mt-1">Confirm shielded load</h3>
+          <p class="text-xs text-[#8A8A94] mt-1">Wallet: <span id="modal-wallet-name" class="text-[#F4F4F6] font-mono-code">Phantom (7xKX…9fQm)</span></p>
+        </div>
+
+        <div class="rounded-lg border border-white/[0.08] bg-[#090909] p-4 space-y-2.5 text-xs font-mono-code">
+          <div class="flex justify-between">
+            <span class="text-[#8A8A94]">Card Balance</span>
+            <span id="modal-balance" class="text-[#F4F4F6]">$250.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#8A8A94]">Total Due</span>
+            <span id="modal-total" class="text-[#E84125] font-semibold">$261.00 (1.4078 SOL)</span>
+          </div>
+          <div class="flex justify-between border-t border-white/[0.06] pt-2">
+            <span class="text-[#8A8A94]">Settlement</span>
+            <span class="text-[#DBDBDB]">Helius Privacy Ring · 1 TX</span>
+          </div>
+        </div>
+
+        <button id="modal-pay-btn" onclick="executeMockPayment()"
+          class="w-full rounded-lg bg-[#E84125] py-3 text-sm font-semibold text-white hover:bg-[#F24D30] transition-colors cursor-pointer">
+          Sign &amp; pay privately
+        </button>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="modal-step-3" class="hidden space-y-4 py-2">
+        <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#E84125]">Confirmed · 412ms</div>
+        <h3 class="text-lg font-semibold text-[#F4F4F6]">Virtual Visa issued</h3>
+        <p class="text-xs text-[#8A8A94] leading-relaxed">
+          Your balance has been updated on the preview card and encrypted inside the Helius Privacy Ring.
+        </p>
+        <button onclick="closeCheckoutModal()"
+          class="w-full rounded-lg border border-white/15 bg-[#16161A] py-2.5 text-sm font-medium text-[#F4F4F6] hover:border-white/30 transition-colors cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 z-50 rounded-lg border border-white/15 bg-[#121216] px-4 py-2 text-xs font-mono-code text-[#F4F4F6] shadow-2xl">
+    Copied
+  </div>
+
+  <script>
+    const SOL_PRICE = 185.40;
+    let state = {
+      revealed: false,
+      frozen: false,
+      orderMode: 'new',
+      asset: 'SOL',
+      amount: 250,
+      ringView: 'public',
+      burnerFrozen: false
+    };
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2000);
+    }
+
+    // 3D Card Tilt (strictly user-driven)
+    const heroCard = document.getElementById('hero-card');
+    heroCard.addEventListener('mousemove', (e) => {
+      const rect = heroCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * 12;
+      const rotateX = (0.5 - y) * 10;
+      heroCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      heroCard.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      heroCard.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    heroCard.addEventListener('mouseleave', () => {
+      heroCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    function scrambleTo(el, target) {
+      const chars = '&z)!#^*0123456789AbCdEf';
+      let frame = 0;
+      const total = 9;
+      const iv = setInterval(() => {
+        frame++;
+        if (frame >= total) {
+          el.textContent = target;
+          clearInterval(iv);
+          return;
+        }
+        el.textContent = target.split('').map((c, i) => {
+          if (c === ' ' || c === '/') return c;
+          return i < (frame / total) * target.length ? c : chars[Math.floor(Math.random() * chars.length)];
+        }).join('');
+      }, 22);
+    }
+
+    function toggleCardReveal() {
+      state.revealed = !state.revealed;
+      const pan = document.getElementById('card-pan');
+      const exp = document.getElementById('card-exp');
+      const cvv = document.getElementById('card-cvv');
+      const btnText = document.getElementById('btn-reveal-text');
+      if (state.revealed) {
+        scrambleTo(pan, '4532 9041 7218 8841');
+        scrambleTo(exp, '09/29');
+        scrambleTo(cvv, '417');
+        btnText.textContent = 'Hide details';
+      } else {
+        scrambleTo(pan, '4532 •••• •••• 8841');
+        scrambleTo(exp, '••/••');
+        scrambleTo(cvv, '•••');
+        btnText.textContent = 'Reveal details';
+      }
+    }
+
+    function toggleCardFreeze() {
+      state.frozen = !state.frozen;
+      const badge = document.getElementById('card-status-badge');
+      const btnText = document.getElementById('btn-freeze-text');
+      if (state.frozen) {
+        heroCard.classList.add('is-frozen');
+        badge.className = 'inline-flex items-center gap-1.5 rounded-md border border-sky-400/35 bg-black/50 px-2 py-0.5 text-[10px] font-mono-code text-sky-300';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>FROZEN';
+        btnText.textContent = 'Unfreeze card';
+        showToast('Card frozen');
+      } else {
+        heroCard.classList.remove('is-frozen');
+        badge.className = 'inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/40 px-2 py-0.5 text-[10px] font-mono-code text-[#DBDBDB]';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-[#E84125]"></span>ACTIVE';
+        btnText.textContent = 'Freeze card';
+        showToast('Card active');
+      }
+    }
+
+    function copyCardNumber() {
+      navigator.clipboard?.writeText('4532904172188841').catch(() => {});
+      showToast('Copied card number');
+    }
+
+    function copyCA() {
+      navigator.clipboard?.writeText('CLaK74EEpBeoQ773xAqMbaF21hWGU16KkR3XFcpNYtBH').catch(() => {});
+      showToast('Copied $CLOAK contract address');
+    }
+
+    function setRingView(mode) {
+      state.ringView = mode;
+      const pubBtn = document.getElementById('view-public');
+      const ownBtn = document.getElementById('view-owner');
+      const assetEl = document.getElementById('tx-asset');
+      const amtEl = document.getElementById('tx-amount');
+      const badge = document.getElementById('tx-badge');
+
+      if (mode === 'public') {
+        pubBtn.className = 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors bg-[#E84125] text-white cursor-pointer';
+        ownBtn.className = 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors text-[#8A8A94] hover:text-white cursor-pointer';
+        badge.textContent = 'Confidential Ring';
+        scrambleTo(assetEl, '&z)!ey& [ENCRYPTED]');
+        scrambleTo(amtEl, 'L4t^2P9q [ENCRYPTED]');
+      } else {
+        ownBtn.className = 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors bg-[#E84125] text-white cursor-pointer';
+        pubBtn.className = 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors text-[#8A8A94] hover:text-white cursor-pointer';
+        badge.textContent = 'Decrypted locally';
+        const { totalCryptoStr } = computeTotals();
+        scrambleTo(assetEl, state.asset + ' (Solana)');
+        scrambleTo(amtEl, totalCryptoStr);
+      }
+    }
+
+    let simRunning = false;
+    function runRingSimulation() {
+      if (simRunning) return;
+      simRunning = true;
+      const nodes = document.querySelectorAll('.flow-node');
+      const status = document.getElementById('sim-status');
+      const msgs = [
+        '01 · Signing wallet message from 7xKX…9fQm',
+        '02 · Encrypting asset & amount in Helius Privacy Ring',
+        '03 · Confirmed on Solana (1 TX). Issuing virtual Visa',
+        '04 · Card ready for online Visa checkout',
+        '05 · Complete. Top up or freeze in one tap'
+      ];
+      let step = 0;
+      const iv = setInterval(() => {
+        nodes.forEach((n, idx) => {
+          if (idx === step) {
+            n.classList.add('border-[#E84125]', 'bg-[#E84125]/10');
+            n.classList.remove('border-white/[0.09]', 'bg-[#0B0B0D]');
+          } else {
+            n.classList.remove('border-[#E84125]', 'bg-[#E84125]/10');
+            n.classList.add('border-white/[0.09]', 'bg-[#0B0B0D]');
+          }
+        });
+        status.textContent = msgs[step];
+        step++;
+        if (step >= msgs.length) {
+          clearInterval(iv);
+          simRunning = false;
+          showToast('Shielded TX confirmed in 410ms');
+        }
+      }, 620);
+    }
+
+    function computeTotals() {
+      const flat = state.orderMode === 'new' ? 6 : 3;
+      const pct = +(state.amount * 0.02).toFixed(2);
+      const totalUsd = +(state.amount + flat + pct).toFixed(2);
+      const totalCryptoStr = state.asset === 'SOL'
+        ? `${(totalUsd / SOL_PRICE).toFixed(4)} SOL`
+        : `${totalUsd.toFixed(2)} ${state.asset}`;
+      return { flat, pct, totalUsd, totalCryptoStr };
+    }
+
+    function updateCalculator() {
+      state.amount = Number(document.getElementById('amount-slider').value);
+      const { flat, pct, totalUsd, totalCryptoStr } = computeTotals();
+
+      document.getElementById('calc-load-display').textContent = `$${state.amount.toFixed(2)}`;
+      document.getElementById('hero-card-balance').textContent = `$${state.amount.toFixed(2)}`;
+      document.getElementById('bd-balance').textContent = `$${state.amount.toFixed(2)}`;
+      document.getElementById('bd-flat-label').textContent = state.orderMode === 'new' ? 'Card Issuance Fee' : 'Top-Up Flat Fee';
+      document.getElementById('bd-flat').textContent = `$${flat.toFixed(2)}`;
+      document.getElementById('bd-pct').textContent = `$${pct.toFixed(2)}`;
+      document.getElementById('bd-total-usd').textContent = `$${totalUsd.toFixed(2)}`;
+      document.getElementById('bd-total-crypto').textContent = state.asset === 'SOL'
+        ? `≈ ${totalCryptoStr} (@ $${SOL_PRICE.toFixed(2)})`
+        : `= ${totalCryptoStr} (1:1)`;
+
+      const verb = state.orderMode === 'new' ? 'Issue Virtual Visa' : 'Top Up Virtual Visa';
+      document.getElementById('calc-cta-text').textContent = `${verb} · $${totalUsd.toFixed(2)} in ${state.asset}`;
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const val = Number(btn.textContent.replace(/[^0-9]/g, ''));
+        btn.className = val === state.amount
+          ? 'preset-btn rounded-md border border-[#E84125] bg-[#E84125]/12 px-3 py-1.5 text-xs font-mono-code text-[#F4F4F6] transition-colors cursor-pointer'
+          : 'preset-btn rounded-md border border-white/10 bg-[#0B0B0D] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/30 transition-colors cursor-pointer';
+      });
+
+      if (state.ringView === 'owner') {
+        document.getElementById('tx-asset').textContent = state.asset + ' (Solana)';
+        document.getElementById('tx-amount').textContent = totalCryptoStr;
+      }
+    }
+
+    function setOrderMode(mode) {
+      state.orderMode = mode;
+      document.getElementById('mode-new').className = mode === 'new'
+        ? 'rounded-md px-3.5 py-2 text-xs font-semibold bg-[#E84125] text-white transition-colors cursor-pointer'
+        : 'rounded-md px-3.5 py-2 text-xs font-semibold text-[#8A8A94] hover:text-white transition-colors cursor-pointer';
+      document.getElementById('mode-topup').className = mode === 'topup'
+        ? 'rounded-md px-3.5 py-2 text-xs font-semibold bg-[#E84125] text-white transition-colors cursor-pointer'
+        : 'rounded-md px-3.5 py-2 text-xs font-semibold text-[#8A8A94] hover:text-white transition-colors cursor-pointer';
+      updateCalculator();
+    }
+
+    function selectAsset(asset) {
+      state.asset = asset;
+      document.querySelectorAll('.asset-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-asset-btn') === asset;
+        btn.className = active
+          ? 'asset-btn rounded-lg border border-[#E84125] bg-[#E84125]/10 p-3 text-left transition-colors cursor-pointer'
+          : 'asset-btn rounded-lg border border-white/10 bg-[#101013] p-3 text-left hover:border-white/25 transition-colors cursor-pointer';
+        btn.querySelector('div:last-child').className = active
+          ? 'text-[11px] font-mono-code text-[#E84125] mt-0.5'
+          : 'text-[11px] font-mono-code text-[#8A8A94] mt-0.5';
+      });
+      updateCalculator();
+    }
+
+    function setPresetAmount(val) {
+      document.getElementById('amount-slider').value = val;
+      updateCalculator();
+    }
+
+    function toggleBurnerDemo() {
+      state.burnerFrozen = !state.burnerFrozen;
+      const label = document.getElementById('burner-state-text');
+      const btn = document.getElementById('burner-toggle-btn');
+      if (state.burnerFrozen) {
+        label.textContent = 'FROZEN';
+        label.className = 'ml-2 text-sky-400';
+        btn.textContent = 'Unfreeze';
+      } else {
+        label.textContent = 'ACTIVE';
+        label.className = 'ml-2 text-[#E84125]';
+        btn.textContent = 'Freeze';
+      }
+    }
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.getAttribute('data-open') === 'true';
+      document.querySelectorAll('.faq-item').forEach((el) => el.setAttribute('data-open', 'false'));
+      if (!isOpen) item.setAttribute('data-open', 'true');
+    }
+
+    function openCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('modal-step-1').classList.remove('hidden');
+      document.getElementById('modal-step-2').classList.add('hidden');
+      document.getElementById('modal-step-3').classList.add('hidden');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function connectWallet(name) {
+      const { totalUsd, totalCryptoStr } = computeTotals();
+      document.getElementById('modal-wallet-name').textContent = `${name} (7xKX…9fQm)`;
+      document.getElementById('modal-balance').textContent = `$${state.amount.toFixed(2)}`;
+      document.getElementById('modal-total').textContent = `$${totalUsd.toFixed(2)} (${totalCryptoStr})`;
+      document.getElementById('modal-step-1').classList.add('hidden');
+      document.getElementById('modal-step-2').classList.remove('hidden');
+    }
+
+    function executeMockPayment() {
+      const btn = document.getElementById('modal-pay-btn');
+      btn.textContent = 'Confirming on Solana…';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Sign & pay privately';
+        btn.disabled = false;
+        document.getElementById('modal-step-2').classList.add('hidden');
+        document.getElementById('modal-step-3').classList.remove('hidden');
+      }, 900);
+    }
+
+    document.getElementById('checkout-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'checkout-modal') closeCheckoutModal();
+    });
+
+    // Subtle Hero Parallax & One-Shot Cipher Decode
+    (function initHeroMotion() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const heroSec = document.getElementById('hero-section');
+      const parallax = document.getElementById('hero-parallax');
+      if (heroSec && parallax) {
+        heroSec.addEventListener('mousemove', (e) => {
+          const r = heroSec.getBoundingClientRect();
+          const dx = ((e.clientX - r.left) / r.width - 0.5) * -14;
+          const dy = ((e.clientY - r.top) / r.height - 0.5) * -10;
+          parallax.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        heroSec.addEventListener('mouseleave', () => {
+          parallax.style.transform = 'translate3d(0, 0, 0)';
+        });
+      }
+      const unseenEl = document.getElementById('hero-unseen');
+      if (unseenEl) {
+        setTimeout(() => scrambleTo(unseenEl, 'unseen.'), 280);
+      }
+    })();
+
+    const revealEls = document.querySelectorAll('.reveal-up');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    updateCalculator();
+  </script>
+</body>
+</html>
