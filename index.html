@@ -331,6 +331,23 @@
   <!-- Subtle Film Grain Overlay -->
   <div class="obsidian-grain" aria-hidden="true"></div>
 
+  <!-- $CLOAK CONTRACT ADDRESS BAR -->
+  <div class="relative z-40 border-b border-white/[0.08] bg-[#0B0B0D]">
+    <div class="mx-auto flex max-w-6xl items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 text-[11px] font-mono-code">
+      <span class="shrink-0 font-semibold tracking-[0.12em] text-[#E84125]">$CLOAK CA</span>
+      <button onclick="copyCA()" title="Copy contract address"
+        class="group inline-flex min-w-0 items-center gap-2 rounded-md border border-white/10 bg-[#121215] px-2.5 py-1 text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors cursor-pointer">
+        <span class="truncate max-w-[150px] sm:max-w-none">2XZeoHzMF8CA4eaasd5Kti2GZEi3A652vQ9bn8FiFQPg</span>
+        <svg class="h-3.5 w-3.5 shrink-0 text-[#8A8A94] group-hover:text-white" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.2V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="hidden sm:inline text-[#8A8A94] group-hover:text-white">Copy</span>
+      </button>
+      <a href="https://x.com/Usecloakcard" target="_blank" rel="noopener noreferrer" aria-label="Cloak Cards on X"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/10 bg-[#121215] px-2.5 py-1 text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors">
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="hidden sm:inline">@Usecloakcard</span>
+      </a>
+    </div>
+  </div>
+
   <!-- STICKY NAVIGATION -->
   <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090909]/88 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 py-3.5">
@@ -361,6 +378,10 @@
           class="hidden sm:inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg border border-white/10 bg-[#121215] px-3 py-1.5 text-xs font-mono-code text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors cursor-pointer">
           $CLOAK
         </button>
+        <a href="https://x.com/Usecloakcard" target="_blank" rel="noopener noreferrer" aria-label="Cloak Cards on X" title="@Usecloakcard on X"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#121215] text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors">
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
         <button onclick="openCheckoutModal()"
           class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg bg-[#E84125] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#F24D30] active:scale-[0.98] transition-all cursor-pointer">
           Get a card
@@ -381,6 +402,7 @@
         <a href="#card-builder" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">Card &amp; Fees</a>
         <a href="#use-cases" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">Use cases</a>
         <a href="#faq" onclick="document.getElementById('mobile-nav').classList.add('hidden')" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">FAQ</a>
+        <a href="https://x.com/Usecloakcard" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap py-1 hover:text-[#F4F4F6]">X @Usecloakcard</a>
       </div>
     </div>
   </header>
@@ -1211,11 +1233,11 @@
           <button onclick="copyCA()"
             class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#101013] px-3 py-2 text-xs font-mono-code text-[#DBDBDB] hover:border-white/25 transition-colors cursor-pointer">
             <span class="text-[#E84125] font-semibold">CA</span>
-            <span class="truncate max-w-[190px] sm:max-w-none">CLaK74EEpBeoQ773xAqMbaF21hWGU16KkR3XFcpNYtBH</span>
+            <span class="truncate max-w-[220px] sm:max-w-none">2XZeoHzMF8CA4eaasd5Kti2GZEi3A652vQ9bn8FiFQPg</span>
           </button>
-          <a href="https://x.com/UseCloakCards" target="_blank" rel="noopener noreferrer"
+          <a href="https://x.com/Usecloakcard" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#101013] px-3 py-2 text-xs font-medium text-[#DBDBDB] hover:border-white/25 hover:text-white transition-colors">
-            𝕏 @UseCloakCards
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> @Usecloakcard
           </a>
         </div>
       </div>
@@ -1227,6 +1249,7 @@
           <a href="#how-it-works" class="hover:text-[#DBDBDB]">How it works</a>
           <a href="#card-builder" class="hover:text-[#DBDBDB]">Pricing</a>
           <a href="#faq" class="hover:text-[#DBDBDB]">FAQ</a>
+          <a href="https://x.com/Usecloakcard" target="_blank" rel="noopener noreferrer" class="hover:text-[#DBDBDB]">X</a>
         </div>
       </div>
     </div>
@@ -1422,7 +1445,7 @@
     }
 
     function copyCA() {
-      navigator.clipboard?.writeText('CLaK74EEpBeoQ773xAqMbaF21hWGU16KkR3XFcpNYtBH').catch(() => {});
+      navigator.clipboard?.writeText('2XZeoHzMF8CA4eaasd5Kti2GZEi3A652vQ9bn8FiFQPg').catch(() => {});
       showToast('Copied $CLOAK contract address');
     }
 
