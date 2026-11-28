@@ -7,6 +7,18 @@
   <meta name="description" content="Turn SOL, USDC, or USDT into a ready-to-spend virtual Visa in seconds. Powered by Helius Privacy Rings on Solana." />
   <meta name="theme-color" content="#090909" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script>
+    /* Intro gate: once per session, never with reduced motion or a deep link. ?intro=1 forces it, ?intro=0 turns it off. */
+    (function () {
+      try {
+        var q = location.search, force = /[?&]intro=1/.test(q), off = /[?&]intro=0/.test(q), seen = false;
+        try { seen = sessionStorage.getItem('cloak-intro') === '1'; } catch (e) {}
+        var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var webgl = !!window.WebGLRenderingContext;
+        if (!off && webgl && (force || (!seen && !rm && !location.hash))) document.documentElement.classList.add('intro-on');
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -245,6 +257,25 @@
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
+
+    /* ---------- 3D intro ---------- */
+    #cc-intro { display: none; position: fixed; inset: 0; z-index: 100; background: #090909; overflow: hidden; }
+    html.intro-on #cc-intro, html.intro-played #cc-intro { display: block; }
+    #cc-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .cc-intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; white-space: nowrap; }
+    .cc-intro-word .w { font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; letter-spacing: 0.32em; font-size: clamp(15px, 2.1vw, 22px); color: #F4F4F6; }
+    .cc-intro-word .w b { color: #E84125; font-weight: 700; }
+    .cc-intro-word .t { margin-top: 12px; font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.3em; color: #8A8A94; }
+    .cc-intro-skip { position: absolute; right: 22px; bottom: 22px; z-index: 2; font: 500 11px/1 "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #8A8A94; background: rgba(16,16,19,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 9px 12px; cursor: pointer; opacity: 0; transition: opacity .5s ease .6s, color .2s ease, border-color .2s ease; }
+    #cc-intro.is-running .cc-intro-skip { opacity: 1; }
+    .cc-intro-skip:hover { color: #F4F4F6; border-color: rgba(255,255,255,0.28); }
+    .cc-intro-bar { position: absolute; left: 22px; bottom: 22px; width: 120px; height: 1px; background: rgba(255,255,255,0.1); z-index: 2; }
+    .cc-intro-bar i { position: absolute; inset: 0; background: #E84125; transform-origin: left; transform: scaleX(0); }
+    /* hold the hero entrance until the intro hands off */
+    html.intro-on .line-reveal, html.intro-on .enter { animation-play-state: paused; }
+    html.intro-on .card-settle { animation: none; opacity: 0; }
+    html.intro-played .card-settle { animation: none; opacity: 1; }
+
     @media (prefers-reduced-motion: reduce) {
       .hero-bg-motion { animation: none !important; }
       .enter, .reveal-up { opacity: 1 !important; transform: none !important; animation: none !important; }
@@ -252,6 +283,50 @@
   </style>
 </head>
 <body class="bg-[#090909] text-[#DBDBDB] selection:bg-[#E84125]/30 selection:text-white">
+
+  <!-- 3D INTRO (plays once per session; hands off to the hero card) -->
+  <div id="cc-intro" aria-hidden="true">
+    <div class="cc-intro-word"><div class="w"><span data-s="CLOAK">CLOAK</span><b data-s="//">//</b><span data-s="CARDS">CARDS</span></div><div class="t"><span data-s="PRIVATE BY HELIUS">PRIVATE BY HELIUS</span></div></div>
+    <div class="cc-intro-bar"><i></i></div>
+    <button type="button" class="cc-intro-skip">Skip intro</button>
+  </div>
+  <script>
+    window.ccIntro = (function () {
+      var root = document.documentElement, el = document.getElementById('cc-intro');
+      var active = root.classList.contains('intro-on'), done = !active;
+      var keys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'];
+      var block = function (e) { if (!done) e.preventDefault(); };
+      var api = {
+        active: active,
+        skip: null,
+        handoff: function () { root.classList.add('intro-played'); },
+        release: function (ms) {
+          if (done) return; done = true; ms = ms || 600;
+          root.classList.add('intro-played'); root.classList.remove('intro-on');
+          try { sessionStorage.setItem('cloak-intro', '1'); } catch (e) {}
+          el.style.transition = 'opacity ' + ms + 'ms cubic-bezier(.4,0,.2,1)';
+          el.style.opacity = '0'; el.style.pointerEvents = 'none';
+          removeEventListener('wheel', block); removeEventListener('touchmove', block);
+          document.dispatchEvent(new Event('cloak:intro-done'));
+          setTimeout(function () { el.remove(); }, ms + 60);
+        }
+      };
+      if (active) {
+        try { history.scrollRestoration = 'manual'; } catch (e) {}
+        window.scrollTo(0, 0);
+        addEventListener('wheel', block, { passive: false });
+        addEventListener('touchmove', block, { passive: false });
+        addEventListener('keydown', function (e) {
+          if (done) return;
+          if (keys.indexOf(e.key) > -1) e.preventDefault();
+          if (e.key === 'Escape' && api.skip) api.skip();
+        });
+        // safety net: if three.js can't load, never trap the visitor behind the overlay
+        setTimeout(function () { if (!window.__ccIntroStarted) api.release(400); }, 4500);
+      }
+      return api;
+    })();
+  </script>
 
   <!-- Subtle Film Grain Overlay -->
   <div class="obsidian-grain" aria-hidden="true"></div>
@@ -1238,6 +1313,12 @@
     Copied
   </div>
 
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    if (window.ccIntro && window.ccIntro.active) import('./assets/intro.js');
+  </script>
   <script>
     const SOL_PRICE = 185.40;
     let state = {
@@ -1554,7 +1635,9 @@
       }
       const unseenEl = document.getElementById('hero-unseen');
       if (unseenEl) {
-        setTimeout(() => scrambleTo(unseenEl, 'unseen.'), 280);
+        const runUnseen = () => setTimeout(() => scrambleTo(unseenEl, 'unseen.'), 280);
+        if (window.ccIntro && window.ccIntro.active) document.addEventListener('cloak:intro-done', runUnseen, { once: true });
+        else runUnseen();
       }
     })();
 
